@@ -404,9 +404,14 @@ class AuthVerifyView(APIView):
         user_role = None
 
         if email:
+            # Cette liste est le chemin réellement utilisé pour une connexion
+            # par email. Elle doit rester alignée avec les profils pris en
+            # charge par le personnel, en particulier ResponsableRH ajouté au
+            # parcours de recrutement.
             personnel_models = [
                 Medecin, MedecinGeneraliste, Infirmiere, Receptionniste, ComptableFinancier,
-                ComptableMatiere, Caissier, Laborantin, Pharmacien, Directeur, Admin
+                ComptableMatiere, Caissier, Laborantin, Pharmacien, Directeur, Admin,
+                ResponsableRH,
             ]
             for model in personnel_models:
                 try:

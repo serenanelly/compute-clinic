@@ -7,7 +7,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from .authentication import GatewayHeaderAuthentication
-from .models import Admin, Medecin
+from .models import Admin, Medecin, ResponsableRH
 from .tenant_routing.context import set_tenant_context
 
 TENANT_A = uuid.uuid4()
@@ -36,6 +36,21 @@ def _create_medecin(email, password, tenant_id):
         mot_de_passe=make_password(password),
         specialite="Cardiologie",
         numero_ordre="ONMC-0001",
+        tenant_id=tenant_id,
+    )
+
+
+def _create_responsable_rh(email, password, tenant_id):
+    return ResponsableRH.objects.using('default').create(
+        nom="Ngono",
+        prenom="Alice",
+        date_naissance="1985-01-01",
+        adresse="Yaoundé",
+        email=email,
+        contact="+237600000001",
+        matricule=f"RH-{uuid.uuid4().hex[:8]}",
+        date_embauche="2020-01-01",
+        mot_de_passe=make_password(password),
         tenant_id=tenant_id,
     )
 
@@ -69,6 +84,18 @@ class AuthVerifyTenantScopingTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["email"], "jean.dupont@fultang.local")
+
+    def test_responsable_rh_can_login_by_email_in_its_tenant(self):
+        _create_responsable_rh("rh@fultang.local", "secret123", TENANT_A)
+
+        response = self.client.post(
+            "/api/auth/verify/",
+            {"email": "rh@fultang.local", "password": "secret123", "tenant_id": str(TENANT_A)},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["roles"], ["ResponsableRH"])
 
     def test_login_fails_when_user_exists_only_in_a_different_tenant(self):
         """CAS 5/9 : le même email existe dans le Tenant A ; une requête sur le Tenant B doit échouer."""
