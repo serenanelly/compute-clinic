@@ -47,6 +47,22 @@ const clearPatientCache = () => {
     patientCache.clear();
 };
 
+// Un médecin peut consulter le planning d'un rendez-vous avant qu'une visite
+// soit ouverte, alors que le dossier patient complet reste isolé par service.
+// Le rendez-vous fournit donc l'identité minimale à afficher si ce dossier
+// n'est pas encore accessible.
+const patientFromAppointment = (rdv) => {
+    const details = rdv.patient_details || {};
+    return {
+        id: rdv.patient,
+        nom: details.nom || rdv.patient_nom || 'Inconnu',
+        prenom: details.prenom || '',
+        sexe: details.sexe || '-',
+        age: calculateAge(details.date_naissance),
+        matricule: details.matricule,
+    };
+};
+
 /**
  * Rendez-vous actifs (statut PROGRAMME) créés par les rôles donnés, mis en forme
  * comme des entrées de salle d'attente. Côté médecin : réception + infirmier arrivent.
@@ -64,7 +80,7 @@ const fetchRendezVousWaiting = async (roles) => {
                 const p = await fetchPatientCached(rdv.patient);
                 patient = { id: p.id, nom: p.nom, prenom: p.prenom, sexe: p.sexe, age: p.age, matricule: p.matricule };
             } catch {
-                patient = { id: rdv.patient, nom: 'Inconnu', prenom: '', sexe: '-', age: null };
+                patient = patientFromAppointment(rdv);
             }
             return {
                 id: `rdv-${rdv.id}`,

@@ -48,7 +48,7 @@ class AddictionViewSet(viewsets.ModelViewSet):
     serializer_class = AddictionSerializer
 class RendezVousViewSet(viewsets.ModelViewSet):
     """Vue globale pour la gestion du planning des rendez-vous."""
-    queryset = RendezVous.objects.all().order_by('date_heure')
+    queryset = RendezVous.objects.select_related('patient').all().order_by('date_heure')
     serializer_class = RendezVousSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['patient__nom', 'patient__prenom', 'patient__matricule']

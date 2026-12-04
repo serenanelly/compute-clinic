@@ -56,6 +56,8 @@ class AppointmentManagementAPITest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertGreaterEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['motif'], "Test Search")
+        self.assertEqual(response.data[0]['patient_details']['nom'], "Mbarga")
+        self.assertEqual(str(response.data[0]['patient_details']['id']), str(self.patient.id))
 
     def test_sc_rdv_05_update_status(self):
         """SC_RDV_05 : Changer l'état d'un rendez-vous (PATCH)."""

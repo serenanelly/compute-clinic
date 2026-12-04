@@ -64,11 +64,28 @@ class AddictionSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class RendezVousSerializer(serializers.ModelSerializer):
+    # Un rendez-vous doit pouvoir être affiché au médecin avant qu'une visite
+    # soit ouverte. À ce stade, l'accès au dossier complet reste volontairement
+    # bloqué par le périmètre de service ; seule l'identité minimale nécessaire
+    # au planning est exposée ici.
+    patient_details = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = RendezVous
         fields = '__all__'
         extra_kwargs = {
             'statut': {'required': False}
+        }
+
+    def get_patient_details(self, rendez_vous):
+        patient = rendez_vous.patient
+        return {
+            'id': str(patient.id),
+            'nom': patient.nom,
+            'prenom': patient.prenom or '',
+            'matricule': patient.matricule,
+            'sexe': patient.sexe,
+            'date_naissance': patient.date_naissance.isoformat() if patient.date_naissance else None,
         }
 
 from medical_workflow.serializers import ConsultationSerializer
