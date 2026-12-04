@@ -181,14 +181,16 @@ export function AddPersonnelModal({ isOpen, onClose, onSuccess, excludePostes = 
             }
 
             resetForm();
-            onSuccess();
 
             // Le mot de passe temporaire n'est renvoyé qu'à cet instant —
             // on garde la modale ouverte pour l'afficher plutôt que de la
-            // fermer immédiatement (onClose() plus bas, une fois noté).
+            // fermer immédiatement. Certains parents ferment leur modale
+            // dans `onSuccess` : prévenir le parent avant cet affichage
+            // masquait donc les identifiants.
             if (created?.temporary_password) {
                 setCreatedCredentials({ email: dataToSend.email, password: created.temporary_password });
             } else {
+                onSuccess();
                 onClose();
             }
         } catch (error) {
@@ -212,6 +214,7 @@ export function AddPersonnelModal({ isOpen, onClose, onSuccess, excludePostes = 
 
     const handleCloseAfterCredentials = () => {
         setCreatedCredentials(null);
+        onSuccess();
         onClose();
     };
 
